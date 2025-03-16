@@ -37,12 +37,17 @@ sql_script_1 = '''
     )) as sq
     GROUP BY sq.passenger_id, sq.airport_code),
 
+    passenger_airport_cnt_max AS (
+    SELECT pac.passenger_id as passenger_id, MAX(pac.cnt) as max_cnt
+    FROM passenger_airport_cnt pac
+    GROUP BY pac.passenger_id),
+
     passenger_airport_max AS (
     SELECT
         pac1.passenger_id as passenger_id,
         MIN(pac1.airport_code) as airport_code
     FROM passenger_airport_cnt pac1
-    WHERE pac1.cnt = (SELECT MAX(pac2.cnt) FROM passenger_airport_cnt pac2)
+    WHERE pac1.cnt = (SELECT max_cnt FROM passenger_airport_cnt_max pac2 where pac2.passenger_id = pac1.passenger_id)
     GROUP BY pac1.passenger_id),
 
     passenger_data AS (
